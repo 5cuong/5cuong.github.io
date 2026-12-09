@@ -72,6 +72,7 @@ body:not(.mode-deck) .hint,body:not(.mode-deck) .ticks,body:not(.mode-deck) .cou
     <a href="#slam" data-jump="1">Dự án</a>
     <a href="#about" data-jump="about">Giới thiệu</a>
     <a href="#contact" data-jump="contact">Liên hệ</a>
+    <a id="liTop" href="#" target="_blank" rel="noopener">LinkedIn ↗</a>
     <button class="burger" id="openMenu" aria-label="Mở menu" aria-expanded="false"><span></span><span></span><span></span></button>
   </nav>
 </header>
@@ -232,6 +233,7 @@ body:not(.mode-deck) .hint,body:not(.mode-deck) .ticks,body:not(.mode-deck) .cou
 const PROFILE = {
   name: 'Nguyễn Hoàng Cường', short: 'Hoàng Cường',
   email: 'hoangcuong170825@gmail.com',
+  linkedin: 'https://www.linkedin.com/in/c%C6%B0%E1%BB%9Dng-nguy%E1%BB%85n-ho%C3%A0ng-0266962a3/',
   canva: 'https://bit.ly/HoangCuong-DataAI-Portfolio'
 };
 
@@ -449,7 +451,7 @@ function slideHTML(s) {
     <div class="contact fade">
       <a class="mail" href="mailto:${PROFILE.email}">${PROFILE.email}</a>
       <div class="row"><button class="ghost" id="copyMail">Sao chép email</button></div>
-      <div class="row"><a href="${PROFILE.canva}" target="_blank" rel="noopener">Portfolio đầy đủ (Canva) ↗</a></div>
+      <div class="row"><a href="${PROFILE.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a><a href="${PROFILE.canva}" target="_blank" rel="noopener">Portfolio đầy đủ (Canva) ↗</a></div>
     </div></div>`;
 }
 const section = (s, k) => `<section class="s ${s.kind}" id="sec-${s.id}" data-k="${k}" aria-label="${esc(s.name)}">${slideHTML(s)}</section>`;
@@ -544,7 +546,7 @@ function renderDetail(i) {
         ${blk('iii.', 'Kết quả', p.result)}
       </div>
       <button class="next" data-open="${nx.id}"><span><span class="lb" style="color:var(--mute)">Dự án tiếp theo</span><span class="t">${nx.title}</span></span><span class="num">${nx.num}</span></button>
-      <footer class="dfoot"><a href="mailto:${PROFILE.email}">${PROFILE.email}</a><p class="lb" style="margin:0;font-size:12px;color:var(--dim)">© 2026 ${PROFILE.name}</p></footer>
+      <footer class="dfoot"><span style="display:flex;flex-wrap:wrap;gap:10px 24px"><a href="mailto:${PROFILE.email}">${PROFILE.email}</a><a href="${PROFILE.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a></span><p class="lb" style="margin:0;font-size:12px;color:var(--dim)">© 2026 ${PROFILE.name}</p></footer>
     </div>`;
   setHash('project-' + p.id);
   const h = detail.querySelector('h1'); if (h) h.focus({ preventScroll: true });
@@ -608,6 +610,7 @@ const onMode = () => {
 if (big.addEventListener) big.addEventListener('change', onMode); else big.addListener(onMode);
 
 /* ---------- bầu trời & parallax ---------- */
+$('#liTop').href = PROFILE.linkedin;
 const rings = $('#rings'), stars = $('#stars');
 stars.innerHTML = [[8,14,2],[18,72,2],[26,30,3],[34,86,2],[41,12,2],[47,58,2],[55,24,3],[62,90,2],[69,8,2],[74,44,2],[83,18,3],[88,76,2],[93,36,2],[96,62,3],[12,48,2],[58,70,2]]
   .map((a, k) => `<i style="left:${a[0]}%;top:${a[1]}%;width:${a[2]}px;height:${a[2]}px;animation-delay:${(-k * .37).toFixed(2)}s"></i>`).join('');
