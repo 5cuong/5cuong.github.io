@@ -234,7 +234,7 @@ const PROFILE = {
   name: 'Nguyễn Hoàng Cường', short: 'Hoàng Cường',
   email: 'hoangcuong170825@gmail.com',
   linkedin: 'https://www.linkedin.com/in/c%C6%B0%E1%BB%9Dng-nguy%E1%BB%85n-ho%C3%A0ng-0266962a3/',
-  canva: 'https://bit.ly/HoangCuong-DataAI-Portfolio'
+  site: 'https://5cuong.github.io'
 };
 
 const PROJECTS = [
@@ -451,7 +451,7 @@ function slideHTML(s) {
     <div class="contact fade">
       <a class="mail" href="mailto:${PROFILE.email}">${PROFILE.email}</a>
       <div class="row"><button class="ghost" id="copyMail">Sao chép email</button></div>
-      <div class="row"><a href="${PROFILE.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a><a href="${PROFILE.canva}" target="_blank" rel="noopener">Portfolio đầy đủ (Canva) ↗</a></div>
+      <div class="row"><a href="${PROFILE.linkedin}" target="_blank" rel="noopener">LinkedIn ↗</a><a href="${PROFILE.site}" target="_blank" rel="noopener">5cuong.github.io ↗</a></div>
     </div></div>`;
 }
 const section = (s, k) => `<section class="s ${s.kind}" id="sec-${s.id}" data-k="${k}" aria-label="${esc(s.name)}">${slideHTML(s)}</section>`;
