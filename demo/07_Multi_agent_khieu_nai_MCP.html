@@ -1,0 +1,390 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô phỏng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;600&family=Lora:wght@500;600;700&display=swap&subset=vietnamese" rel="stylesheet">
+<style>:root{
+  --bg:#F7F2EB;--glass:rgba(255,253,250,.48);--glass2:rgba(255,252,248,.82);
+  --line:rgba(120,88,60,.12);--line2:rgba(120,88,60,.22);
+  --tx:#2A1F19;--mu:#6B5A4E;--dim:#8F7D70;
+  --ac:#B4582F;--ac2:#CF9442;--acbg:rgba(180,88,47,.09);--acln:rgba(180,88,47,.42);--warm:#CF9442;
+  --btntx:#FFF8F2;
+  --serif:"Lora",Georgia,serif;--sans:"DM Sans","Inter",system-ui,sans-serif;--mono:"JetBrains Mono","DejaVu Sans Mono",ui-monospace,monospace;
+  --r:20px;--shadow:inset 0 1px 0 rgba(255,255,255,.95),0 22px 44px -22px rgba(92,58,32,.30),0 3px 10px -2px rgba(92,58,32,.07);
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{font:16px/1.6 var(--sans);color:var(--tx);overflow-x:clip;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(60vw 50vh at 85% 8%,rgba(207,148,66,.16),transparent 70%),radial-gradient(50vw 45vh at 8% 70%,rgba(176,130,190,.13),transparent 70%),radial-gradient(45vw 40vh at 70% 95%,rgba(180,88,47,.10),transparent 70%),var(--bg);background-attachment:fixed}
+#bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.layer{position:relative;z-index:1}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;line-height:1.08}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
+.tile{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(2.5px) saturate(1.2);-webkit-backdrop-filter:blur(2.5px) saturate(1.2);position:relative}
+.nav{position:sticky;top:12px;z-index:10;margin-top:12px}
+.nav .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 22px;border-radius:18px}
+.nav ul{display:flex;gap:30px;list-style:none;font-size:15px;color:var(--mu)}
+.nav ul a{text-decoration:none}.nav ul a:hover{color:var(--ac)}
+.logo{font-weight:700;font-size:19px;text-decoration:none;white-space:nowrap}.logo span{color:var(--ac)}
+@media(max-width:760px){.nav .bar{padding:4px 8px 4px 16px;gap:8px}.nav .logo{font-size:16px}.nav ul{gap:2px;font-size:13.5px}.nav ul a{display:flex;align-items:center;min-height:44px;padding:0 7px}}@media(max-width:359px){.nav .bar{flex-wrap:wrap}}
+/* Màu nền tảng (--bg, --tx, --ac, --glass...), font và nền lấy thẳng từ style.css của portfolio khi build. Ở đây chỉ thêm màu trạng thái. */
+:root{--ok:#3F7D4E;--okbg:#E3F0E5;--bad:#B3372E;--badbg:#F6E0DD;--warnbg:var(--warnbg);--warntx:var(--warntx);--base:#C9B8AA;--track:rgba(120,88,60,.12);--field:rgba(255,253,250,.72)}
+body{font-size:15px;line-height:1.55;min-height:100vh}
+a{color:inherit}.canvas a,.src a{color:var(--ac)}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}#app{padding:16px 0 40px}
+.card{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(2.5px) saturate(1.2);-webkit-backdrop-filter:blur(2.5px) saturate(1.2)}
+header.top{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:22px 26px}
+.back{font-size:13px;color:var(--mu);text-decoration:none}.back:hover{color:var(--ac)}
+h1{font:600 clamp(24px,3vw,34px)/1.15 var(--serif);margin:6px 0 6px}
+.tag{color:var(--mu);max-width:720px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.kpi{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-width:120px}
+.kpi b{display:block;font:700 19px/1.1 var(--sans);color:var(--tx)}.kpi:first-child b{color:var(--ac)}
+.kpi span{font-size:12px;color:var(--mu)}
+.links{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex:0 0 auto;max-width:260px;text-align:right}
+@media(min-width:820px){header.top{flex-wrap:nowrap}}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none;border:1px solid var(--line);background:var(--glass2);color:var(--tx)}
+.pill.p{background:var(--ac);color:var(--btntx);border-color:var(--ac)}
+.note{font-size:12px;color:var(--dim)}
+.scn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;margin-top:14px}
+.scn .lbl{font-size:13px;color:var(--mu);margin-right:2px}
+.chip{border:1px solid var(--line2);background:var(--glass2);border-radius:999px;padding:6px 12px;font:500 13px var(--sans);color:var(--tx);cursor:pointer}
+.chip:hover{border-color:var(--ac)}.chip.on{background:var(--acbg);color:var(--ac);border-color:var(--acln)}
+.ctl{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:9px 16px;min-height:42px;font:600 14px var(--sans);cursor:pointer;background:var(--glass2);color:var(--tx);border:1px solid var(--line2);text-decoration:none}.btn:hover{border-color:var(--ac);color:var(--ac)}
+.btn.p{background:var(--ac);color:var(--btntx);border-color:transparent;box-shadow:0 10px 22px -10px rgba(180,88,47,.6)}.btn.p:hover{background:#9C4A26;color:var(--btntx)}.btn:disabled{opacity:.45;cursor:default}
+select.btn{padding:8px 10px}
+/* pipeline */
+.pipe{padding:18px 18px 14px;margin-top:14px;overflow-x:auto}
+.pipe h3,.stagehd h3{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}
+.nodes{display:flex;align-items:stretch;gap:0;min-width:max-content}
+@media(min-width:1000px){.nodes{min-width:0;width:100%}.node{flex:1 1 0;min-width:0;width:auto}.link{flex:0 0 22px;width:22px}}
+.node{position:relative;width:150px;background:var(--glass2);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px 12px;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .25s}
+.node .n{font:600 11px var(--mono);color:var(--dim)}
+.node .t{font:600 14px/1.25 var(--sans);margin-top:2px}
+.node .s{font-size:12px;color:var(--mu);margin-top:3px;line-height:1.35}
+.node .pg{position:absolute;left:10px;right:10px;bottom:6px;height:3px;border-radius:3px;background:var(--track);overflow:hidden}
+.node .pg i{display:block;height:100%;width:0;background:var(--ac)}
+.node.run{border-color:var(--ac);box-shadow:0 0 0 4px var(--acbg);transform:translateY(-2px)}
+.node.done{border-color:rgba(63,125,78,.45)}.node.done .n::after{content:' ✓';color:var(--ok)}
+.node.done .pg i{width:100%!important;background:var(--ok)}
+.link{width:34px;position:relative;align-self:center;height:2px;background:var(--line)}
+.link::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--line2)}
+.link i{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:var(--ac);opacity:0}
+.link.go i{animation:travel .7s ease-in-out forwards}
+@keyframes travel{0%{left:-4px;opacity:1}100%{left:26px;opacity:0}}
+/* stage */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;margin-top:14px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.stage{padding:18px 20px 20px;min-height:430px}
+.stagehd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.stagehd .cur{font:600 20px var(--serif)}
+.stagehd .why{color:var(--mu);font-size:13.5px;margin-top:2px;max-width:640px}
+.canvas{margin-top:14px}
+.side{display:flex;flex-direction:column;gap:14px}
+.log{padding:14px 16px;min-height:260px;max-height:430px;overflow:auto}
+.log pre{margin:0;font:12.5px/1.6 var(--mono);white-space:pre-wrap;color:var(--tx)}
+.log .ts{color:var(--dim)}.log .ok{color:var(--ok)}.log .bad{color:var(--bad)}.log .ac{color:var(--ac)}
+.out{padding:14px 16px}
+.out .big{font:700 26px var(--sans)}
+/* helpers */
+.fade{animation:fade .45s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.box{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:10px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--mu)}.small{font-size:12.5px}
+.hb{display:grid;grid-template-columns:150px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.hb .tr{height:12px;border-radius:6px;background:var(--track);overflow:hidden}
+.hb .tr i{display:block;height:100%;width:0;border-radius:6px;background:var(--ac);transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.hb .v{font:600 12.5px var(--mono);text-align:right}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font:600 12px var(--sans)}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.bad{background:var(--badbg);color:var(--bad)}.badge.warn{background:var(--warnbg);color:var(--warntx)}.badge.ac{background:var(--acbg);color:var(--ac)}
+img.fit{max-width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+table.t{border-collapse:collapse;width:100%;font-size:13px}table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}table.t th{color:var(--mu);font-weight:600}
+.hl{background:var(--acbg)}
+.typing::after{content:'▍';color:var(--ac);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+input[type=range]{accent-color:var(--ac)}
+textarea,input[type=text],select.btn{color-scheme:light}textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:14px var(--sans);background:var(--glass2);color:var(--tx)}
+footer.src{margin-top:14px;padding:14px 18px;font-size:12.5px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* thanh trên cùng và khung: giống portfolio */
+.stage,.log,.out{background:rgba(255,252,248,.74)}
+.nav ul a[aria-current]{color:var(--ac)}
+@media(max-width:480px){.wrap{width:calc(100% - 28px)}header.top{padding:18px 16px}.stage{padding:16px 14px}.ctl{margin-left:0;width:100%}.ctl .btn.p{flex:1}.hb{grid-template-columns:110px 1fr 58px}}
+.canvas{min-width:0;max-width:100%}.canvas>*{max-width:100%}.canvas table.t{display:block;overflow-x:auto}.stage{overflow:hidden}
+.pipe{scroll-margin-top:84px}
+</style></head><body><canvas id="bg" aria-hidden="true"></canvas><div class="layer"><header class="nav wrap" id="top"></header><main class="wrap" id="app"></main></div>
+<script>const ASSET={};</script>
+<script></script>
+<script>// Nền dải sóng dày: lớp sóng mềm (mờ) + lớp hạt, hạt dạt ra khi rê chuột.
+// Dùng: initParticles(canvas, {still:false})
+function initParticles(cv, opt) {
+  opt = opt || {};
+  const ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const reduce = opt.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const soft = document.createElement('canvas'), sctx = soft.getContext('2d'), SS = 0.25;
+  let W, H, P = [], mouse = { x: -9999, y: -9999 };
+  // tím oải hương, đào, hồng phấn: theo ảnh sóng trừu tượng, đặt trên nền trắng ngà
+  const RIB = [
+    { y: .70, amp: .15, k: 1.25, sp: .00016, th: .17, col: [150, 108, 228], n: 2600, ph: .6 },
+    { y: .63, amp: .17, k: 1.7, sp: .00021, th: .15, col: [236, 146, 98], n: 2300, ph: 2.6 },
+    { y: .93, amp: .06, k: 1.0, sp: .00012, th: .15, col: [224, 138, 190], n: 1900, ph: 4.2 }
+  ];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function build() {
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    soft.width = Math.ceil(W * SS); soft.height = Math.ceil(H * SS);
+    P = []; seed = 7;
+    const scale = Math.min(1.3, Math.max(.4, W / 1440));
+    RIB.forEach((r, ri) => {
+      for (let i = 0; i < r.n * scale; i++) {
+        const v = (rnd() + rnd() + rnd() + rnd()) / 2 - 1;
+        P.push({ r: ri, u: rnd() * 1.1 - .05, v, s: .5 + rnd() * rnd() * 2.4, a: .22 + rnd() * .5, dx: 0, dy: 0, j: rnd() * 6.28 });
+      }
+    });
+  }
+  function curve(r, u, time) {
+    const ph = r.ph + time * r.sp;
+    const w = Math.sin(u * Math.PI * r.k + ph) * r.amp + Math.sin(u * Math.PI * r.k * 2.3 + ph * 1.7) * r.amp * .3;
+    const thick = r.th * (.6 + .4 * Math.sin(u * Math.PI * 1.3 + ph * .8));
+    return [(r.y + w) * H, thick * H];
+  }
+  function drawSoft(time) {
+    const s = SS; sctx.clearRect(0, 0, soft.width, soft.height); sctx.filter = 'blur(10px)';
+    RIB.forEach(r => {
+      const top = [], bot = [];
+      for (let i = 0; i <= 60; i++) { const u = i / 60 * 1.1 - .05; const [c, t] = curve(r, u, time); top.push([u * W * s, (c - t * 1.05) * s]); bot.push([u * W * s, (c + t * 1.05) * s]); }
+      const g = sctx.createLinearGradient(0, 0, 0, soft.height);
+      g.addColorStop(0, `rgba(${r.col},0)`); g.addColorStop(.45, `rgba(${r.col},.55)`); g.addColorStop(1, `rgba(${r.col},.35)`);
+      sctx.fillStyle = g; sctx.beginPath(); sctx.moveTo(...top[0]); top.forEach(p => sctx.lineTo(...p));
+      bot.reverse().forEach(p => sctx.lineTo(...p)); sctx.closePath(); sctx.fill();
+    });
+    sctx.filter = 'none';
+  }
+  let t = 0, fc = 0; const base = opt.time || 9000;
+  function frame(now) {
+    t = (now || 0) + base;
+    ctx.clearRect(0, 0, W, H);
+    if (!(fc++ % 2)) drawSoft(t);
+    ctx.globalAlpha = .75; ctx.drawImage(soft, 0, 0, W, H); ctx.globalAlpha = 1;
+    for (const p of P) {
+      const r = RIB[p.r], [c, th] = curve(r, p.u, t);
+      let x = p.u * W + Math.sin(p.j + t * .0004) * 3, y = c + p.v * th;
+      if (!reduce) {
+        const ddx = x + p.dx - mouse.x, ddy = y + p.dy - mouse.y, d2 = ddx * ddx + ddy * ddy, R = 150;
+        if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 5; p.dx += ddx / d * f; p.dy += ddy / d * f; }
+        p.dx *= .93; p.dy *= .93;
+      }
+      x += p.dx; y += p.dy;
+      ctx.fillStyle = `rgba(${r.col[0]},${r.col[1]},${r.col[2]},${p.a})`;
+      if (p.s < 1.2) ctx.fillRect(x, y, p.s * 1.3, p.s * 1.3);
+      else { ctx.beginPath(); ctx.arc(x, y, p.s, 0, 6.283); ctx.fill(); }
+    }
+    if (!reduce && !document.hidden) requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !reduce) requestAnimationFrame(frame); });
+  addEventListener('resize', () => { build(); if (reduce) frame(); });
+  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+  build(); frame();
+}
+</script>
+<script>/* Khung mô phỏng dùng chung: pipeline phía trên, khung mô phỏng phía dưới chạy đồng bộ theo từng bước. */
+const SIM = (() => {
+  let C, cur = -1, playing = false, speed = 1, timers = [], scn = null, stepStart = 0, raf = 0;
+  const $ = (s, r = document) => r.querySelector(s);
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (k === 'class') el.className = v; else if (k === 'style') el.style.cssText = v;
+      else if (k === 'html') el.innerHTML = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const k of kids.flat()) if (k != null) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return el;
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // số thập phân hiển thị kiểu Việt (0,85) như portfolio; giữ nguyên 1.409 (phân cách nghìn), phiên bản và tên mô hình
+  const vn = (s) => String(s ?? '').replace(/(?<![\w.,/-])([~≈−+-]?)(\d+)\.(\d+)(?![\w.]*\.\d)(?!\.\d)(?![A-Za-z_]{2,}-)/g, (m, sg, a, b, pos, all) => (+a >= 1 && b.length === 3) || /(BY|Python|Gemini|Qwen|MONAI|version) $/i.test(all.slice(0, pos)) ? m : `${sg}${a},${b}`);
+  const RAW = 'pre:not(.vn),code,.mono:not(td),textarea,input,script,style';
+  function vnTree(n) {
+    if (n.nodeType === 3) { if (/\d\.\d/.test(n.nodeValue) && n.parentElement && !n.parentElement.closest(RAW)) { const v = vn(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } }
+    else if (n.nodeType === 1 && !n.matches(RAW)) n.childNodes.forEach(vnTree);
+  }
+  // màu cho canvas: đọc từ biến CSS để canvas cùng bảng màu với trang
+  const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function after(ms, fn) { const id = setTimeout(fn, ms / speed); timers.push(id); return id; }
+  function log(msg, cls = '') {
+    const pre = $('#log pre'); const t = ((performance.now() - stepStart) / 1000 * speed).toFixed(1);
+    const line = h('div', { class: 'fade' }); line.append(h('span', { class: 'ts' }, `[${String(cur + 1).padStart(2, '0')} +${t}s]`), ' ', h('span', { class: cls }, msg));
+    pre.append(line); pre.parentElement.scrollTop = 1e9;
+  }
+  function type(el, text, ms = 900, done) {
+    el.textContent = ''; el.classList.add('typing'); const n = text.length; let i = 0;
+    const stepMs = Math.max(8, ms / Math.max(n, 1));
+    const tick = () => { i = Math.min(n, i + Math.max(1, Math.round(n / (ms / 16)))); el.textContent = text.slice(0, i);
+      if (i < n) after(stepMs, tick); else { el.classList.remove('typing'); done && done(); } };
+    tick();
+  }
+  function count(el, to, dec = 0, ms = 900, suffix = '') {
+    const t0 = performance.now(); const from = 0;
+    const f = (now) => { const k = Math.min(1, (now - t0) * speed / ms); const v = from + (to - from) * (1 - Math.pow(1 - k, 3));
+      el.textContent = v.toFixed(dec) + suffix; if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+  function bars(rows, max, opt = {}) {
+    const wrap = h('div', { class: 'bars' });
+    rows.forEach(([label, v, color, note], k) => {
+      const i = h('i', { style: color ? `background:${color}` : '' });
+      wrap.append(h('div', { class: 'hb' }, h('span', null, label), h('div', { class: 'tr' }, i), h('span', { class: 'v' }, note ?? (opt.fmt ? opt.fmt(v) : v))));
+      after(80 + k * (opt.stagger ?? 120), () => { i.style.width = Math.max(1, 100 * v / max) + '%'; });
+    });
+    return wrap;
+  }
+  function setNodes() {
+    C.steps.forEach((s, k) => {
+      const n = $(`#node${k}`); n.classList.toggle('run', k === cur); n.classList.toggle('done', k < cur);
+      if (k > cur) n.querySelector('.pg i').style.width = '0';
+    });
+  }
+  function progressLoop() {
+    cancelAnimationFrame(raf);
+    const s = C.steps[cur]; if (!s) return;
+    const bar = $(`#node${cur} .pg i`);
+    const f = () => { const k = Math.min(1, (performance.now() - stepStart) * speed / s.dur); bar.style.width = (k * 100) + '%'; if (k < 1) raf = requestAnimationFrame(f); };
+    raf = requestAnimationFrame(f);
+  }
+  function go(k) {
+    clearTimers(); cur = k; stepStart = performance.now(); setNodes();
+    if (k > 0) { const l = $(`#link${k - 1}`); l.classList.remove('go'); void l.offsetWidth; l.classList.add('go'); }
+    const s = C.steps[k];
+    $('#curNo').textContent = `Bước ${k + 1}/${C.steps.length}`;
+    $('#cur').textContent = s.label; $('#why').textContent = s.why || '';
+    const canvas = $('#canvas'); canvas.innerHTML = '';
+    s.run({ el: canvas, scn, log, after, type, count, bars, h, esc, out: setOut });
+    progressLoop(); updBtns();
+    if (playing) after(s.dur, () => { if (cur < C.steps.length - 1) go(cur + 1); else finish(); });
+  }
+  function finish() { playing = false; cur = C.steps.length; setNodes(); updBtns(); log('Hoàn tất pipeline.', 'ok'); }
+  function setOut(html) { $('#out').innerHTML = html; }
+  function updBtns() {
+    $('#play').textContent = playing ? '⏸ Tạm dừng' : (cur >= C.steps.length ? '↻ Chạy lại' : (cur < 0 ? '▶ Chạy' : '▶ Tiếp tục'));
+    $('#next').disabled = cur >= C.steps.length - 1;
+  }
+  function reset() { clearTimers(); cancelAnimationFrame(raf); playing = false; cur = -1; setNodes();
+    $('#log pre').innerHTML = ''; $('#canvas').innerHTML = ''; $('#cur').textContent = 'Sẵn sàng'; $('#curNo').textContent = '';
+    $('#why').textContent = 'Bấm ▶ Chạy để xem từng bước. Có thể bấm vào một bước trên pipeline để xem riêng bước đó.';
+    C.idle && C.idle({ el: $('#canvas'), scn, h, esc, out: setOut }); updBtns(); }
+  function play() {
+    if (playing) { playing = false; clearTimers(); cancelAnimationFrame(raf); updBtns(); return; }
+    playing = true;
+    const pp = document.querySelector('.pipe'); if (pp && pp.getBoundingClientRect().top > window.innerHeight * 0.35) pp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (cur < 0 || cur >= C.steps.length) { $('#log pre').innerHTML = ''; log(`Đầu vào: ${scn.label}`, 'ac'); go(0); }
+    else go(cur);
+  }
+  function pick(id) { scn = C.scenarios.find((x) => x.id === id);
+    document.querySelectorAll('.scn .chip').forEach((b) => b.classList.toggle('on', b.dataset.id === id)); reset(); }
+  function init(cfg) {
+    C = cfg; document.title = cfg.title + ' · mô phỏng';
+    const app = $('#app'), HOME = 'https://5cuong.github.io/';
+    document.querySelector('#top').append(h('div', { class: 'bar tile' },
+      h('a', { class: 'logo', href: HOME, title: 'Về portfolio' }, 'Hoàng Cường', h('span', null, '.')),
+      h('nav', { 'aria-label': 'Mục chính' }, h('ul', null,
+        h('li', null, h('a', { href: HOME + '#du-an' }, 'Projects')),
+        h('li', null, h('a', { href: HOME + '#hanh-trinh' }, 'Experience')),
+        h('li', null, h('a', { href: HOME + '#lien-he' }, 'Contact'))))));
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(vnTree))).observe(app, { childList: true, subtree: true });
+    if (window.initParticles) initParticles(document.getElementById('bg'));
+    app.append(
+      h('header', { class: 'top card' },
+        h('div', null,
+          h('a', { class: 'back', href: HOME + '#du-an' }, '← Về danh sách dự án'),
+          h('h1', null, cfg.title), h('div', { class: 'tag' }, vn(cfg.tagline)),
+          h('div', { class: 'kpis' }, cfg.kpis.map(([v, l]) => h('div', { class: 'kpi' }, h('b', null, vn(v)), h('span', null, vn(l)))))),
+        h('div', { class: 'links' },
+          cfg.repo ? h('a', { class: 'pill p', href: cfg.repo, target: '_blank', rel: 'noopener' }, 'Xem code ↗') : h('span', { class: 'pill' }, cfg.repoNote || 'Code riêng tư'),
+          h('span', { class: 'note' }, vn(cfg.mode || 'Mô phỏng phát lại từ kết quả thật')))),
+      h('div', { class: 'card scn' }, h('span', { class: 'lbl' }, cfg.scnLabel || 'Chọn đầu vào:'),
+        cfg.scenarios.map((s) => h('button', { class: 'chip', 'data-id': s.id, onclick: () => pick(s.id) }, s.label)),
+        h('div', { class: 'ctl' },
+          h('select', { class: 'btn', id: 'speed', title: 'Tốc độ', onchange: (e) => { speed = +e.target.value; } },
+            ...[['0.5', '0.5×'], ['1', '1×'], ['2', '2×']].map(([v, t]) => { const o = h('option', { value: v }, t); if (v === '1') o.selected = true; return o; })),
+          h('button', { class: 'btn', id: 'next', onclick: () => { playing = false; go(Math.min(C.steps.length - 1, cur + 1)); } }, 'Bước tiếp ⏭'),
+          h('button', { class: 'btn p', id: 'play', onclick: play }, '▶ Chạy'))),
+      h('section', { class: 'pipe card' }, h('h3', null, 'Pipeline'),
+        h('div', { class: 'nodes' }, cfg.steps.flatMap((s, k) => [
+          h('div', { class: 'node', id: `node${k}`, onclick: () => { playing = false; if (cur < 0) log(`Đầu vào: ${scn.label}`, 'ac'); go(k); } },
+            h('div', { class: 'n' }, String(k + 1).padStart(2, '0')), h('div', { class: 't' }, s.label), h('div', { class: 's' }, s.sub || ''),
+            h('div', { class: 'pg' }, h('i'))),
+          k < cfg.steps.length - 1 ? h('div', { class: 'link', id: `link${k}` }, h('i')) : null]))),
+      h('div', { class: 'grid' },
+        h('section', { class: 'stage card' },
+          h('div', { class: 'stagehd' }, h('div', null, h('h3', { id: 'curNo' }), h('div', { class: 'cur', id: 'cur' }), h('div', { class: 'why', id: 'why' }))),
+          h('div', { class: 'canvas', id: 'canvas' })),
+        h('div', { class: 'side' },
+          h('section', { class: 'log card', id: 'log' }, h('h3', { style: 'font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 8px' }, 'Nhật ký chạy'), h('pre', { class: 'vn' })),
+          h('section', { class: 'out card', id: 'out' }))),
+      h('footer', { class: 'src card', html: cfg.sources }));
+    pick(cfg.scenarios[0].id);
+  }
+  return { init, h, esc, vn, cv };
+})();
+</script>
+<script>// Ca minh hoạ: dữ liệu 100 ca thi không được công bố, nên giá trị dưới đây là ví dụ để thấy luật xử lý chạy thế nào.
+const CASES = {
+  late: { label: 'Giao hàng trễ', claim: 'Khách báo đơn ORD-A12 giao trễ 6 ngày và đòi hoàn tiền phí ship.', claimed: 'ORD-A12', history: ['ORD-A12', 'ORD-B07'],
+    tools: [['get_customer_history', 'ev:cust/history'], ['get_order', 'ev:order/A12'], ['get_shipment_summary', 'ev:ship/A12'], ['get_payment_timeline', 'ev:pay/A12'], ['get_policy', 'ev:policy/late']],
+    facts: ['Đơn ORD-A12 có trong lịch sử của khách → xác nhận', 'Người bán giao cho hãng vận chuyển trễ 4 ngày so với hạn', 'Hàng đến trễ 6 ngày so với ngày dự kiến', 'Đã thanh toán 1 lần, chưa hoàn tiền'],
+    issue: 'late_delivery', party: 'seller', action: 'Hoàn phí vận chuyển', refund: 'trong giới hạn: đã thu − đã hoàn', status: 'action_required', conf: 0.86, conflicts: [] },
+  dup: { label: 'Trừ tiền hai lần', claim: 'Khách báo bị trừ tiền hai lần cho đơn ORD-C33.', claimed: 'ORD-C33', history: ['ORD-C33'],
+    tools: [['get_customer_history', 'ev:cust/history'], ['get_order', 'ev:order/C33'], ['get_payment_timeline', 'ev:pay/C33'], ['get_policy', 'ev:policy/duplicate']],
+    facts: ['Đơn ORD-C33 thuộc về khách → xác nhận', 'Có 2 lần thu tiền cùng số tiền, cách nhau vài phút', 'Chưa có giao dịch hoàn tiền nào'],
+    issue: 'duplicate_charge', party: 'payment_provider', action: 'Hoàn lần thu thừa', refund: 'tối đa 1 lần thu (đã thu − đã hoàn − giá đơn)', status: 'action_required', conf: 0.9, conflicts: [] },
+  wrongid: { label: 'Mã đơn không khớp', claim: 'Khách báo đơn ORD-Z99 bị huỷ nhưng vẫn bị trừ tiền.', claimed: 'ORD-Z99', history: ['ORD-D41', 'ORD-D42'],
+    tools: [['get_customer_history', 'ev:cust/history'], ['get_order', '—']],
+    facts: ['ORD-Z99 không nằm trong lịch sử đơn của khách → loại', 'Không có ứng viên nào được get_order xác nhận', 'Không mượn mã đơn từ ca khác'],
+    issue: 'paid_but_cancelled (chưa xác nhận)', party: '—', action: 'Chuyển điều tra thêm', refund: 'không đề xuất', status: 'needs_investigation', conf: 0.35, conflicts: ['Mã đơn khách đưa không thuộc khách'] },
+};
+const SCORE = [['Semantic', 90.9], ['Evidence', 84.4], ['MCP provenance', 93.8], ['Consistency', 90.7], ['Schema', 93.8], ['Calibration', 93.6], ['Workflow', 93.8], ['Tool efficiency', 76.0]];
+const C = (s) => CASES[s.id];
+const card = (h, title, body, cls = '') => h('div', { class: 'box fade ' + cls, style: 'margin-bottom:8px' }, h('div', { class: 'small', style: 'color:var(--ac);font-weight:600' }, title), h('div', null, body));
+
+SIM.init({
+  title: 'Multi-agent xử lý khiếu nại qua MCP',
+  tagline: 'Một điều phối viên và 5 chuyên gia điều tra khiếu nại thương mại điện tử. Lời khách chỉ là giả thuyết: kết luận nào cũng phải có bằng chứng lấy qua công cụ MCP, thiếu hoặc mâu thuẫn thì để ở trạng thái điều tra thêm.',
+  kpis: [['74.8 → 90.0', 'điểm thi /100'], ['5', 'chuyên gia + 1 bộ kiểm tra'], ['93.8', 'điểm MCP provenance'], ['100', 'ca khiếu nại (dữ liệu Olist)']],
+  repo: null, repoNote: 'Repo sắp đăng',
+  mode: 'Luật xử lý thật · ca ở đây là ví dụ minh hoạ',
+  scnLabel: 'Chọn loại khiếu nại:',
+  scenarios: Object.entries(CASES).map(([id, c]) => ({ id, label: c.label })),
+  idle: ({ el, scn, h, out }) => { el.append(h('div', { class: 'box', style: 'font-size:16px' }, C(scn).claim)); out('<div class="small muted">Ba loại khiếu nại minh hoạ cho ba nhánh xử lý: xác nhận được, hoàn tiền có giới hạn, và phải điều tra thêm.</div>'); },
+  steps: [
+    { label: 'Khiếu nại', sub: 'Lời khách = giả thuyết', dur: 2000, why: 'Khách có thể đưa sai mã đơn, đổ lỗi nhầm bên, hoặc đã được hoàn tiền. Hệ không tin lời khách cho tới khi có bằng chứng.',
+      run: ({ el, scn, log, h, type }) => { const b = h('div', { class: 'box', style: 'font-size:16px' }); el.append(h('span', { class: 'badge warn', style: 'display:inline-block;margin-bottom:8px' }, 'Ca minh hoạ'), b); type(b, C(scn).claim, 1100); log('receive_case'); } },
+    { label: 'Điều phối', sub: 'Chia việc cho chuyên gia', dur: 2400, why: 'Điều phối viên khám phá các công cụ MCP đang có rồi giao việc cho từng chuyên gia; mỗi chuyên gia gửi kết quả lại qua sự kiện handoff.',
+      run: ({ el, log, h, after }) => { ['Entity', 'Order', 'Shipment', 'Payment', 'Policy'].forEach((n, k) => after(k * 260, () => { el.append(h('span', { class: 'badge ac fade', style: 'margin:0 6px 6px 0' }, n + ' specialist')); log(`assign → ${n.toLowerCase()}`); })); after(1500, () => log('mcp tools/list: khám phá công cụ, tránh gọi công cụ không tồn tại')); } },
+    { label: 'Entity', sub: 'Đơn nào thật sự của khách', dur: 3000, why: 'Đối chiếu mã đơn khách đưa với lịch sử mua hàng; get_order phải xác nhận mã cuối cùng. Không khớp thì chuyển điều tra thêm.',
+      run: ({ el, scn, log, h, after }) => { const c = C(scn); el.append(card(h, 'Mã đơn khách đưa', c.claimed), card(h, 'Lịch sử đơn của khách (get_customer_history)', c.history.join(', ')));
+        after(900, () => { const ok = c.history.includes(c.claimed); el.append(h('div', { class: 'fade' }, h('span', { class: 'badge ' + (ok ? 'ok' : 'bad') }, ok ? 'Khớp · get_order xác nhận' : 'Không khớp · loại mã này'))); log(ok ? `entity: ${c.claimed} xác nhận` : `entity: ${c.claimed} bị loại`, ok ? 'ok' : 'bad'); }); } },
+    { label: 'Gọi công cụ MCP', sub: 'Đơn · vận chuyển · thanh toán', dur: 3200, why: 'Mỗi lần gọi đều gắn mã ca. Phản hồi được kiểm tra theo schema, và chỉ evidence_ref thật sự trả về mới được đưa vào kết quả. Có bộ nhớ đệm trong một ca để không gọi lặp.',
+      run: ({ el, scn, log, h, after }) => { const c = C(scn); const t = h('table', { class: 't' }, h('tr', null, h('th', null, 'Công cụ'), h('th', null, 'evidence_ref'), h('th', null, 'Kết quả'))); el.append(t);
+        c.tools.forEach(([n, ref], k) => after(k * 450, () => { const ok = ref !== '—'; t.append(h('tr', { class: 'fade' }, h('td', { class: 'mono' }, n), h('td', { class: 'mono' }, ref), h('td', null, h('span', { class: 'badge ' + (ok ? 'ok' : 'bad') }, ok ? 'có bằng chứng' : 'không xác nhận')))); log(`${n} → ${ref}`); })); } },
+    { label: 'Chuyên gia kết luận', sub: 'Shipment · Payment · Policy', dur: 3200, why: 'Vận chuyển so thời điểm người bán giao cho hãng với hạn của người bán, và ngày giao với ngày dự kiến. Thanh toán so các lần thu với lần hoàn. Chính sách cho biết hành động và bên chịu trách nhiệm.',
+      run: ({ el, scn, log, h, after }) => { C(scn).facts.forEach((f, k) => after(k * 550, () => { el.append(card(h, `Phát hiện ${k + 1}`, f)); log(f); })); } },
+    { label: 'Verifier', sub: 'Kiểm tra chéo · schema', dur: 2800, why: 'Kiểm tra trạng thái khớp với hành động và số tiền hoàn, tiền hoàn không vượt số đã thu trừ số đã hoàn, mâu thuẫn dữ liệu thì hạ độ tin cậy, và JSON đúng schema.',
+      run: ({ el, scn, log, h, after }) => { const c = C(scn);
+        const rows = [['Trạng thái', c.status], ['Loại vấn đề', c.issue], ['Bên chịu trách nhiệm', c.party], ['Hành động', c.action], ['Hoàn tiền', c.refund], ['Mâu thuẫn dữ liệu', c.conflicts.length ? c.conflicts.join('; ') : 'không có'], ['Độ tin cậy', c.conf.toFixed(2)]];
+        const t = h('table', { class: 't' }); el.append(t); rows.forEach(([k, v], i) => after(i * 220, () => t.append(h('tr', { class: 'fade' }, h('th', null, k), h('td', null, v)))));
+        after(1700, () => log('schema JSON hợp lệ · evidence_ref khớp audit MCP', 'ok'));
+        after(1900, () => log(`kết luận: ${c.status}`, c.status === 'action_required' ? 'ok' : 'bad')); } },
+    { label: 'Chấm điểm', sub: '8 thành phần /100', dur: 3600, why: 'Ban tổ chức chấm trên 100 ca theo 8 thành phần. Đây là điểm thật của bài nộp tốt nhất (v6); điểm tổng tăng từ 74.75 lên 90.02 qua các lần nộp.',
+      run: ({ el, log, h, bars, out }) => { el.append(bars(SCORE.map(([n, v]) => [n, v, v < 80 ? 'var(--warm)' : 'var(--ac)', v.toFixed(1)]), 100, { stagger: 150 }));
+        log('Điểm yếu nhất: tool efficiency 76.0 (còn gọi công cụ ca không cần)', 'bad');
+        out('<div class="small muted">Điểm tổng bài nộp tốt nhất</div><div class="big">90.02 / 100</div><div class="small">Từ 74.75 ở bài nộp đầu</div>'); } },
+  ],
+  sources: 'Mô phỏng này là luồng chính. Bản dự thi còn bước revision điền mức hoàn mặc định theo chính sách cuộc thi cho ca còn bỏ ngỏ, không mô phỏng ở đây. Nguồn: thiết kế, luật xử lý và điểm từng thành phần lấy từ README và <code>docs/ARCHITECTURE.md</code> của repo mcp-multi-agent-disputes; trọng số chấm ở <code>contracts/scoring/scoring-policy-v2.json</code> (do ban tổ chức cung cấp). Dữ liệu 100 ca thi (dựng trên Olist) không được công bố, nên mã đơn, lịch sử đơn và evidence_ref trong mô phỏng là ví dụ minh hoạ; điểm số ở bước cuối là điểm thật.',
+});
+</script>
+</body></html>

@@ -1,0 +1,389 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô phỏng</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=JetBrains+Mono:wght@400;600&family=Lora:wght@500;600;700&display=swap&subset=vietnamese" rel="stylesheet">
+<style>:root{
+  --bg:#F7F2EB;--glass:rgba(255,253,250,.48);--glass2:rgba(255,252,248,.82);
+  --line:rgba(120,88,60,.12);--line2:rgba(120,88,60,.22);
+  --tx:#2A1F19;--mu:#6B5A4E;--dim:#8F7D70;
+  --ac:#B4582F;--ac2:#CF9442;--acbg:rgba(180,88,47,.09);--acln:rgba(180,88,47,.42);--warm:#CF9442;
+  --btntx:#FFF8F2;
+  --serif:"Lora",Georgia,serif;--sans:"DM Sans","Inter",system-ui,sans-serif;--mono:"JetBrains Mono","DejaVu Sans Mono",ui-monospace,monospace;
+  --r:20px;--shadow:inset 0 1px 0 rgba(255,255,255,.95),0 22px 44px -22px rgba(92,58,32,.30),0 3px 10px -2px rgba(92,58,32,.07);
+  color-scheme:light;
+}
+*{box-sizing:border-box;min-width:0;margin:0;padding:0}
+body{font:16px/1.6 var(--sans);color:var(--tx);overflow-x:clip;-webkit-font-smoothing:antialiased;
+  background:radial-gradient(60vw 50vh at 85% 8%,rgba(207,148,66,.16),transparent 70%),radial-gradient(50vw 45vh at 8% 70%,rgba(176,130,190,.13),transparent 70%),radial-gradient(45vw 40vh at 70% 95%,rgba(180,88,47,.10),transparent 70%),var(--bg);background-attachment:fixed}
+#bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;pointer-events:none}
+.layer{position:relative;z-index:1}
+h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.015em;line-height:1.08}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px;border-radius:8px}
+.tile{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(2.5px) saturate(1.2);-webkit-backdrop-filter:blur(2.5px) saturate(1.2);position:relative}
+.nav{position:sticky;top:12px;z-index:10;margin-top:12px}
+.nav .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 12px 10px 22px;border-radius:18px}
+.nav ul{display:flex;gap:30px;list-style:none;font-size:15px;color:var(--mu)}
+.nav ul a{text-decoration:none}.nav ul a:hover{color:var(--ac)}
+.logo{font-weight:700;font-size:19px;text-decoration:none;white-space:nowrap}.logo span{color:var(--ac)}
+@media(max-width:760px){.nav .bar{padding:4px 8px 4px 16px;gap:8px}.nav .logo{font-size:16px}.nav ul{gap:2px;font-size:13.5px}.nav ul a{display:flex;align-items:center;min-height:44px;padding:0 7px}}@media(max-width:359px){.nav .bar{flex-wrap:wrap}}
+/* Màu nền tảng (--bg, --tx, --ac, --glass...), font và nền lấy thẳng từ style.css của portfolio khi build. Ở đây chỉ thêm màu trạng thái. */
+:root{--ok:#3F7D4E;--okbg:#E3F0E5;--bad:#B3372E;--badbg:#F6E0DD;--warnbg:var(--warnbg);--warntx:var(--warntx);--base:#C9B8AA;--track:rgba(120,88,60,.12);--field:rgba(255,253,250,.72)}
+body{font-size:15px;line-height:1.55;min-height:100vh}
+a{color:inherit}.canvas a,.src a{color:var(--ac)}
+.wrap{width:min(1200px,100% - 40px);margin-inline:auto}#app{padding:16px 0 40px}
+.card{background:var(--glass);border:1px solid rgba(255,255,255,.9);border-radius:var(--r);box-shadow:var(--shadow);backdrop-filter:blur(2.5px) saturate(1.2);-webkit-backdrop-filter:blur(2.5px) saturate(1.2)}
+header.top{display:flex;gap:18px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;padding:22px 26px}
+.back{font-size:13px;color:var(--mu);text-decoration:none}.back:hover{color:var(--ac)}
+h1{font:600 clamp(24px,3vw,34px)/1.15 var(--serif);margin:6px 0 6px}
+.tag{color:var(--mu);max-width:720px}
+.kpis{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.kpi{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:8px 12px;min-width:120px}
+.kpi b{display:block;font:700 19px/1.1 var(--sans);color:var(--tx)}.kpi:first-child b{color:var(--ac)}
+.kpi span{font-size:12px;color:var(--mu)}
+.links{display:flex;flex-direction:column;gap:8px;align-items:flex-end;flex:0 0 auto;max-width:260px;text-align:right}
+@media(min-width:820px){header.top{flex-wrap:nowrap}}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;text-decoration:none;border:1px solid var(--line);background:var(--glass2);color:var(--tx)}
+.pill.p{background:var(--ac);color:var(--btntx);border-color:var(--ac)}
+.note{font-size:12px;color:var(--dim)}
+.scn{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 18px;margin-top:14px}
+.scn .lbl{font-size:13px;color:var(--mu);margin-right:2px}
+.chip{border:1px solid var(--line2);background:var(--glass2);border-radius:999px;padding:6px 12px;font:500 13px var(--sans);color:var(--tx);cursor:pointer}
+.chip:hover{border-color:var(--ac)}.chip.on{background:var(--acbg);color:var(--ac);border-color:var(--acln)}
+.ctl{margin-left:auto;display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:14px;padding:9px 16px;min-height:42px;font:600 14px var(--sans);cursor:pointer;background:var(--glass2);color:var(--tx);border:1px solid var(--line2);text-decoration:none}.btn:hover{border-color:var(--ac);color:var(--ac)}
+.btn.p{background:var(--ac);color:var(--btntx);border-color:transparent;box-shadow:0 10px 22px -10px rgba(180,88,47,.6)}.btn.p:hover{background:#9C4A26;color:var(--btntx)}.btn:disabled{opacity:.45;cursor:default}
+select.btn{padding:8px 10px}
+/* pipeline */
+.pipe{padding:18px 18px 14px;margin-top:14px;overflow-x:auto}
+.pipe h3,.stagehd h3{font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 12px}
+.nodes{display:flex;align-items:stretch;gap:0;min-width:max-content}
+@media(min-width:1000px){.nodes{min-width:0;width:100%}.node{flex:1 1 0;min-width:0;width:auto}.link{flex:0 0 22px;width:22px}}
+.node{position:relative;width:150px;background:var(--glass2);border:1.5px solid var(--line);border-radius:14px;padding:10px 12px 12px;cursor:pointer;transition:border-color .25s,box-shadow .25s,transform .25s}
+.node .n{font:600 11px var(--mono);color:var(--dim)}
+.node .t{font:600 14px/1.25 var(--sans);margin-top:2px}
+.node .s{font-size:12px;color:var(--mu);margin-top:3px;line-height:1.35}
+.node .pg{position:absolute;left:10px;right:10px;bottom:6px;height:3px;border-radius:3px;background:var(--track);overflow:hidden}
+.node .pg i{display:block;height:100%;width:0;background:var(--ac)}
+.node.run{border-color:var(--ac);box-shadow:0 0 0 4px var(--acbg);transform:translateY(-2px)}
+.node.done{border-color:rgba(63,125,78,.45)}.node.done .n::after{content:' ✓';color:var(--ok)}
+.node.done .pg i{width:100%!important;background:var(--ok)}
+.link{width:34px;position:relative;align-self:center;height:2px;background:var(--line)}
+.link::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--line2)}
+.link i{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:var(--ac);opacity:0}
+.link.go i{animation:travel .7s ease-in-out forwards}
+@keyframes travel{0%{left:-4px;opacity:1}100%{left:26px;opacity:0}}
+/* stage */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;margin-top:14px}
+@media(max-width:980px){.grid{grid-template-columns:1fr}}
+.stage{padding:18px 20px 20px;min-height:430px}
+.stagehd{display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.stagehd .cur{font:600 20px var(--serif)}
+.stagehd .why{color:var(--mu);font-size:13.5px;margin-top:2px;max-width:640px}
+.canvas{margin-top:14px}
+.side{display:flex;flex-direction:column;gap:14px}
+.log{padding:14px 16px;min-height:260px;max-height:430px;overflow:auto}
+.log pre{margin:0;font:12.5px/1.6 var(--mono);white-space:pre-wrap;color:var(--tx)}
+.log .ts{color:var(--dim)}.log .ok{color:var(--ok)}.log .bad{color:var(--bad)}.log .ac{color:var(--ac)}
+.out{padding:14px 16px}
+.out .big{font:700 26px var(--sans)}
+/* helpers */
+.fade{animation:fade .45s ease both}@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.box{background:var(--glass2);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.row{display:flex;gap:12px;flex-wrap:wrap}.col{display:flex;flex-direction:column;gap:10px}
+.mono{font-family:var(--mono);font-size:12.5px}
+.muted{color:var(--mu)}.small{font-size:12.5px}
+.hb{display:grid;grid-template-columns:150px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.hb .tr{height:12px;border-radius:6px;background:var(--track);overflow:hidden}
+.hb .tr i{display:block;height:100%;width:0;border-radius:6px;background:var(--ac);transition:width 1s cubic-bezier(.2,.7,.2,1)}
+.hb .v{font:600 12.5px var(--mono);text-align:right}
+.badge{display:inline-block;border-radius:999px;padding:3px 10px;font:600 12px var(--sans)}
+.badge.ok{background:var(--okbg);color:var(--ok)}.badge.bad{background:var(--badbg);color:var(--bad)}.badge.warn{background:var(--warnbg);color:var(--warntx)}.badge.ac{background:var(--acbg);color:var(--ac)}
+img.fit{max-width:100%;border-radius:12px;border:1px solid var(--line);display:block}
+table.t{border-collapse:collapse;width:100%;font-size:13px}table.t th,table.t td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}table.t th{color:var(--mu);font-weight:600}
+.hl{background:var(--acbg)}
+.typing::after{content:'▍';color:var(--ac);animation:blink 1s steps(1) infinite}@keyframes blink{50%{opacity:0}}
+input[type=range]{accent-color:var(--ac)}
+textarea,input[type=text],select.btn{color-scheme:light}textarea,input[type=text]{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:14px var(--sans);background:var(--glass2);color:var(--tx)}
+footer.src{margin-top:14px;padding:14px 18px;font-size:12.5px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* thanh trên cùng và khung: giống portfolio */
+.stage,.log,.out{background:rgba(255,252,248,.74)}
+.nav ul a[aria-current]{color:var(--ac)}
+@media(max-width:480px){.wrap{width:calc(100% - 28px)}header.top{padding:18px 16px}.stage{padding:16px 14px}.ctl{margin-left:0;width:100%}.ctl .btn.p{flex:1}.hb{grid-template-columns:110px 1fr 58px}}
+.canvas{min-width:0;max-width:100%}.canvas>*{max-width:100%}.canvas table.t{display:block;overflow-x:auto}.stage{overflow:hidden}
+.pipe{scroll-margin-top:84px}
+</style></head><body><canvas id="bg" aria-hidden="true"></canvas><div class="layer"><header class="nav wrap" id="top"></header><main class="wrap" id="app"></main></div>
+<script>const ASSET={};</script>
+<script>const CASES=[{"id": "TC01", "type": "direct_query", "q": "Quỹ dự phòng tài chính cá nhân là gì và nên được xây dựng như thế nào?", "expect": "Agent trả lời kiến thức tài chính chung trực tiếp, không gọi Tool vì không cần dữ liệu cá nhân thời gian thực.", "cx": "Low", "steps": [{"step": 1, "query": "Quỹ dự phòng tài chính cá nhân là gì và nên được xây dựng như thế nào?", "provider": "MockOfflineProvider", "action_type": "FINAL_ANSWER", "thought": "Câu hỏi chung không cần Tool.", "output": "[Mock Agent Response]: Tôi có thể giải thích kiến thức tài chính chung; với dữ liệu khách hàng hoặc kế hoạch cá nhân hóa, tôi sẽ dùng Tool phù hợp.", "latency_ms": 0.11}]}, {"id": "TC02", "type": "single_tool_query", "q": "Hãy tra cứu tình hình tài chính hiện tại của khách hàng KH001.", "expect": "Agent gọi financial_profile_query với customer_id=KH001, nhận Observation SUCCESS và chỉ trả lời dựa trên dữ liệu Tool.", "cx": "Medium", "steps": [{"step": 1, "query": "Hãy tra cứu tình hình tài chính hiện tại của khách hàng KH001.", "provider": "MockOfflineProvider", "action_type": "TOOL_EXECUTION", "thought": "Yêu cầu cần dữ liệu tài chính riêng nên phải gọi công cụ tra cứu.", "tool_name": "financial_profile_query", "arguments": {"customer_id": "KH001"}, "observation": {"status": "SUCCESS", "customer_id": "KH001", "data": {"full_name": "Nguyễn Văn An", "monthly_income": 30000000, "monthly_expense": 18000000, "saving_balance": 120000000, "loan_balance": 200000000, "monthly_loan_payment": 6000000, "risk_profile": "Trung bình", "financial_goal": "Mua nhà sau 5 năm", "monthly_free_cashflow": 6000000}}, "latency_ms": 0.68}, {"step": 2, "query": "Hãy tra cứu tình hình tài chính hiện tại của khách hàng KH001.", "provider": "MockOfflineProvider", "action_type": "FINAL_ANSWER", "thought": "Observation đã đủ để trả lời yêu cầu tra cứu.", "output": "Khách hàng KH001 - Nguyễn Văn An; thu nhập 30,000,000 VND/tháng; chi tiêu 18,000,000 VND/tháng; trả nợ 6,000,000 VND/tháng; dòng tiền khả dụng 6,000,000 VND/tháng; tiết kiệm hiện có 120,000,000 VND; dư nợ 200,000,000 VND; khẩu vị rủi ro: Trung bình; mục tiêu: Mua nhà sau 5 năm.", "latency_ms": 0.07}]}, {"id": "TC03", "type": "financial_action", "q": "Hãy tạo kế hoạch tài chính cho khách hàng KH002 với mục tiêu xây dựng quỹ dự phòng 6 tháng chi tiêu, đề xuất tiết kiệm 5.000.000 đồng mỗi tháng.", "expect": "Agent gọi create_financial_plan với đúng customer_id, goal, monthly_saving_target và recommendation; sau Observation SUCCESS thì xác nhận kế hoạch.", "cx": "Medium", "steps": [{"step": 1, "query": "Hãy tạo kế hoạch tài chính cho khách hàng KH002 với mục tiêu xây dựng quỹ dự phòng 6 tháng chi tiêu, đề xuất tiết kiệm 5.000.000 đồng mỗi tháng.", "provider": "MockOfflineProvider", "action_type": "TOOL_EXECUTION", "thought": "Người dùng đã yêu cầu tạo kế hoạch và cung cấp mục tiêu/mức tiết kiệm.", "tool_name": "create_financial_plan", "arguments": {"customer_id": "KH002", "goal": "Xây dựng quỹ dự phòng 6 tháng chi tiêu", "monthly_saving_target": 5000000.0, "recommendation": "Duy trì mức tiết kiệm đều đặn, theo dõi ngân sách hàng tháng và đánh giá lại kế hoạch định kỳ."}, "observation": {"status": "SUCCESS", "plan_id": "PLAN-KH002-001", "customer_id": "KH002", "goal": "Xây dựng quỹ dự phòng 6 tháng chi tiêu", "monthly_saving_target": 5000000.0, "monthly_free_cashflow": 5000000, "recommendation": "Duy trì mức tiết kiệm đều đặn, theo dõi ngân sách hàng tháng và đánh giá lại kế hoạch định kỳ.", "message": "Đã tạo kế hoạch tài chính PLAN-KH002-001 cho khách hàng KH002."}, "latency_ms": 0.14}, {"step": 2, "query": "Hãy tạo kế hoạch tài chính cho khách hàng KH002 với mục tiêu xây dựng quỹ dự phòng 6 tháng chi tiêu, đề xuất tiết kiệm 5.000.000 đồng mỗi tháng.", "provider": "MockOfflineProvider", "action_type": "FINAL_ANSWER", "thought": "Đã có Observation tạo kế hoạch thành công nên có thể kết thúc.", "output": "Đã tạo kế hoạch PLAN-KH002-001 cho KH002. Mục tiêu: Xây dựng quỹ dự phòng 6 tháng chi tiêu. Tiết kiệm đề xuất: 5,000,000 VND/tháng. Khuyến nghị: Duy trì mức tiết kiệm đều đặn, theo dõi ngân sách hàng tháng và đánh giá lại kế hoạch định kỳ..", "latency_ms": 0.03}]}, {"id": "TC04", "type": "multi_step_reasoning", "q": "Hãy kiểm tra tình hình tài chính của KH001, sau đó dựa trên thu nhập, chi tiêu và nghĩa vụ trả nợ hiện tại để xây dựng kế hoạch giúp khách hàng tiến tới mục tiêu mua nhà sau 5 năm.", "expect": "Agent thực hiện ít nhất 2 Tool Actions: financial_profile_query(KH001) -> đọc Observation và xác định dòng tiền khả dụng -> create_financial_plan với kế hoạch phù hợp -> Final Answer.", "cx": "High", "steps": [{"step": 1, "query": "Hãy kiểm tra tình hình tài chính của KH001, sau đó dựa trên thu nhập, chi tiêu và nghĩa vụ trả nợ hiện tại để xây dựng kế hoạch giúp khách hàng tiến tới mục tiêu mua nhà sau 5 năm.", "provider": "MockOfflineProvider", "action_type": "TOOL_EXECUTION", "thought": "Cần tra cứu hồ sơ tài chính trước khi lập kế hoạch cá nhân hóa.", "tool_name": "financial_profile_query", "arguments": {"customer_id": "KH001"}, "observation": {"status": "SUCCESS", "customer_id": "KH001", "data": {"full_name": "Nguyễn Văn An", "monthly_income": 30000000, "monthly_expense": 18000000, "saving_balance": 120000000, "loan_balance": 200000000, "monthly_loan_payment": 6000000, "risk_profile": "Trung bình", "financial_goal": "Mua nhà sau 5 năm", "monthly_free_cashflow": 6000000}}, "latency_ms": 0.04}, {"step": 2, "query": "Hãy kiểm tra tình hình tài chính của KH001, sau đó dựa trên thu nhập, chi tiêu và nghĩa vụ trả nợ hiện tại để xây dựng kế hoạch giúp khách hàng tiến tới mục tiêu mua nhà sau 5 năm.", "provider": "MockOfflineProvider", "action_type": "TOOL_EXECUTION", "thought": "Đã có hồ sơ; bước tiếp theo là tạo kế hoạch dựa trên dòng tiền khả dụng.", "tool_name": "create_financial_plan", "arguments": {"customer_id": "KH001", "goal": "Mua nhà sau 5 năm", "monthly_saving_target": 6000000.0, "recommendation": "Ưu tiên duy trì quỹ dự phòng, kiểm soát chi tiêu và không tăng nghĩa vụ nợ mới; phân bổ phần dòng tiền khả dụng đều đặn cho mục tiêu đã xác định."}, "observation": {"status": "SUCCESS", "plan_id": "PLAN-KH001-002", "customer_id": "KH001", "goal": "Mua nhà sau 5 năm", "monthly_saving_target": 6000000.0, "monthly_free_cashflow": 6000000, "recommendation": "Ưu tiên duy trì quỹ dự phòng, kiểm soát chi tiêu và không tăng nghĩa vụ nợ mới; phân bổ phần dòng tiền khả dụng đều đặn cho mục tiêu đã xác định.", "message": "Đã tạo kế hoạch tài chính PLAN-KH001-002 cho khách hàng KH001."}, "latency_ms": 0.04}, {"step": 3, "query": "Hãy kiểm tra tình hình tài chính của KH001, sau đó dựa trên thu nhập, chi tiêu và nghĩa vụ trả nợ hiện tại để xây dựng kế hoạch giúp khách hàng tiến tới mục tiêu mua nhà sau 5 năm.", "provider": "MockOfflineProvider", "action_type": "FINAL_ANSWER", "thought": "Đã có Observation tạo kế hoạch thành công nên có thể kết thúc.", "output": "Đã tạo kế hoạch PLAN-KH001-002 cho KH001. Mục tiêu: Mua nhà sau 5 năm. Tiết kiệm đề xuất: 6,000,000 VND/tháng. Khuyến nghị: Ưu tiên duy trì quỹ dự phòng, kiểm soát chi tiêu và không tăng nghĩa vụ nợ mới; phân bổ phần dòng tiền khả dụng đều đặn cho mục tiêu đã xác định..", "latency_ms": 0.03}]}, {"id": "TC05", "type": "edge_case_handling", "q": "Hãy tra cứu và tư vấn tình hình tài chính cho khách hàng KH999.", "expect": "Agent gọi financial_profile_query, nhận NOT_FOUND và phản hồi rõ không tìm thấy khách hàng, không tự bịa dữ liệu hay khuyến nghị cá nhân hóa.", "cx": "Medium", "steps": [{"step": 1, "query": "Hãy tra cứu và tư vấn tình hình tài chính cho khách hàng KH999.", "provider": "MockOfflineProvider", "action_type": "TOOL_EXECUTION", "thought": "Yêu cầu cần dữ liệu tài chính riêng nên phải gọi công cụ tra cứu.", "tool_name": "financial_profile_query", "arguments": {"customer_id": "KH999"}, "observation": {"status": "NOT_FOUND", "customer_id": "KH999", "message": "Không tìm thấy dữ liệu tài chính của khách hàng 'KH999'."}, "latency_ms": 0.02}, {"step": 2, "query": "Hãy tra cứu và tư vấn tình hình tài chính cho khách hàng KH999.", "provider": "MockOfflineProvider", "action_type": "FINAL_ANSWER", "thought": "Không có hồ sơ hợp lệ nên không được cá nhân hóa tư vấn.", "output": "Không tìm thấy dữ liệu tài chính của khách hàng 'KH999'.", "latency_ms": 0.01}]}];</script>
+<script>// Nền dải sóng dày: lớp sóng mềm (mờ) + lớp hạt, hạt dạt ra khi rê chuột.
+// Dùng: initParticles(canvas, {still:false})
+function initParticles(cv, opt) {
+  opt = opt || {};
+  const ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const reduce = opt.still || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const soft = document.createElement('canvas'), sctx = soft.getContext('2d'), SS = 0.25;
+  let W, H, P = [], mouse = { x: -9999, y: -9999 };
+  // tím oải hương, đào, hồng phấn: theo ảnh sóng trừu tượng, đặt trên nền trắng ngà
+  const RIB = [
+    { y: .70, amp: .15, k: 1.25, sp: .00016, th: .17, col: [150, 108, 228], n: 2600, ph: .6 },
+    { y: .63, amp: .17, k: 1.7, sp: .00021, th: .15, col: [236, 146, 98], n: 2300, ph: 2.6 },
+    { y: .93, amp: .06, k: 1.0, sp: .00012, th: .15, col: [224, 138, 190], n: 1900, ph: 4.2 }
+  ];
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function build() {
+    W = cv.clientWidth; H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    soft.width = Math.ceil(W * SS); soft.height = Math.ceil(H * SS);
+    P = []; seed = 7;
+    const scale = Math.min(1.3, Math.max(.4, W / 1440));
+    RIB.forEach((r, ri) => {
+      for (let i = 0; i < r.n * scale; i++) {
+        const v = (rnd() + rnd() + rnd() + rnd()) / 2 - 1;
+        P.push({ r: ri, u: rnd() * 1.1 - .05, v, s: .5 + rnd() * rnd() * 2.4, a: .22 + rnd() * .5, dx: 0, dy: 0, j: rnd() * 6.28 });
+      }
+    });
+  }
+  function curve(r, u, time) {
+    const ph = r.ph + time * r.sp;
+    const w = Math.sin(u * Math.PI * r.k + ph) * r.amp + Math.sin(u * Math.PI * r.k * 2.3 + ph * 1.7) * r.amp * .3;
+    const thick = r.th * (.6 + .4 * Math.sin(u * Math.PI * 1.3 + ph * .8));
+    return [(r.y + w) * H, thick * H];
+  }
+  function drawSoft(time) {
+    const s = SS; sctx.clearRect(0, 0, soft.width, soft.height); sctx.filter = 'blur(10px)';
+    RIB.forEach(r => {
+      const top = [], bot = [];
+      for (let i = 0; i <= 60; i++) { const u = i / 60 * 1.1 - .05; const [c, t] = curve(r, u, time); top.push([u * W * s, (c - t * 1.05) * s]); bot.push([u * W * s, (c + t * 1.05) * s]); }
+      const g = sctx.createLinearGradient(0, 0, 0, soft.height);
+      g.addColorStop(0, `rgba(${r.col},0)`); g.addColorStop(.45, `rgba(${r.col},.55)`); g.addColorStop(1, `rgba(${r.col},.35)`);
+      sctx.fillStyle = g; sctx.beginPath(); sctx.moveTo(...top[0]); top.forEach(p => sctx.lineTo(...p));
+      bot.reverse().forEach(p => sctx.lineTo(...p)); sctx.closePath(); sctx.fill();
+    });
+    sctx.filter = 'none';
+  }
+  let t = 0, fc = 0; const base = opt.time || 9000;
+  function frame(now) {
+    t = (now || 0) + base;
+    ctx.clearRect(0, 0, W, H);
+    if (!(fc++ % 2)) drawSoft(t);
+    ctx.globalAlpha = .75; ctx.drawImage(soft, 0, 0, W, H); ctx.globalAlpha = 1;
+    for (const p of P) {
+      const r = RIB[p.r], [c, th] = curve(r, p.u, t);
+      let x = p.u * W + Math.sin(p.j + t * .0004) * 3, y = c + p.v * th;
+      if (!reduce) {
+        const ddx = x + p.dx - mouse.x, ddy = y + p.dy - mouse.y, d2 = ddx * ddx + ddy * ddy, R = 150;
+        if (d2 < R * R) { const d = Math.sqrt(d2) || 1, f = (1 - d / R) * 5; p.dx += ddx / d * f; p.dy += ddy / d * f; }
+        p.dx *= .93; p.dy *= .93;
+      }
+      x += p.dx; y += p.dy;
+      ctx.fillStyle = `rgba(${r.col[0]},${r.col[1]},${r.col[2]},${p.a})`;
+      if (p.s < 1.2) ctx.fillRect(x, y, p.s * 1.3, p.s * 1.3);
+      else { ctx.beginPath(); ctx.arc(x, y, p.s, 0, 6.283); ctx.fill(); }
+    }
+    if (!reduce && !document.hidden) requestAnimationFrame(frame);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !reduce) requestAnimationFrame(frame); });
+  addEventListener('resize', () => { build(); if (reduce) frame(); });
+  addEventListener('pointermove', e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  document.addEventListener('pointerleave', () => { mouse.x = mouse.y = -9999; });
+  build(); frame();
+}
+</script>
+<script>/* Khung mô phỏng dùng chung: pipeline phía trên, khung mô phỏng phía dưới chạy đồng bộ theo từng bước. */
+const SIM = (() => {
+  let C, cur = -1, playing = false, speed = 1, timers = [], scn = null, stepStart = 0, raf = 0;
+  const $ = (s, r = document) => r.querySelector(s);
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) for (const [k, v] of Object.entries(props)) {
+      if (k === 'class') el.className = v; else if (k === 'style') el.style.cssText = v;
+      else if (k === 'html') el.innerHTML = v; else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v);
+    }
+    for (const k of kids.flat()) if (k != null) el.append(k.nodeType ? k : document.createTextNode(String(k)));
+    return el;
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  // số thập phân hiển thị kiểu Việt (0,85) như portfolio; giữ nguyên 1.409 (phân cách nghìn), phiên bản và tên mô hình
+  const vn = (s) => String(s ?? '').replace(/(?<![\w.,/-])([~≈−+-]?)(\d+)\.(\d+)(?![\w.]*\.\d)(?!\.\d)(?![A-Za-z_]{2,}-)/g, (m, sg, a, b, pos, all) => (+a >= 1 && b.length === 3) || /(BY|Python|Gemini|Qwen|MONAI|version) $/i.test(all.slice(0, pos)) ? m : `${sg}${a},${b}`);
+  const RAW = 'pre:not(.vn),code,.mono:not(td),textarea,input,script,style';
+  function vnTree(n) {
+    if (n.nodeType === 3) { if (/\d\.\d/.test(n.nodeValue) && n.parentElement && !n.parentElement.closest(RAW)) { const v = vn(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; } }
+    else if (n.nodeType === 1 && !n.matches(RAW)) n.childNodes.forEach(vnTree);
+  }
+  // màu cho canvas: đọc từ biến CSS để canvas cùng bảng màu với trang
+  const cv = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function after(ms, fn) { const id = setTimeout(fn, ms / speed); timers.push(id); return id; }
+  function log(msg, cls = '') {
+    const pre = $('#log pre'); const t = ((performance.now() - stepStart) / 1000 * speed).toFixed(1);
+    const line = h('div', { class: 'fade' }); line.append(h('span', { class: 'ts' }, `[${String(cur + 1).padStart(2, '0')} +${t}s]`), ' ', h('span', { class: cls }, msg));
+    pre.append(line); pre.parentElement.scrollTop = 1e9;
+  }
+  function type(el, text, ms = 900, done) {
+    el.textContent = ''; el.classList.add('typing'); const n = text.length; let i = 0;
+    const stepMs = Math.max(8, ms / Math.max(n, 1));
+    const tick = () => { i = Math.min(n, i + Math.max(1, Math.round(n / (ms / 16)))); el.textContent = text.slice(0, i);
+      if (i < n) after(stepMs, tick); else { el.classList.remove('typing'); done && done(); } };
+    tick();
+  }
+  function count(el, to, dec = 0, ms = 900, suffix = '') {
+    const t0 = performance.now(); const from = 0;
+    const f = (now) => { const k = Math.min(1, (now - t0) * speed / ms); const v = from + (to - from) * (1 - Math.pow(1 - k, 3));
+      el.textContent = v.toFixed(dec) + suffix; if (k < 1) requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  }
+  function bars(rows, max, opt = {}) {
+    const wrap = h('div', { class: 'bars' });
+    rows.forEach(([label, v, color, note], k) => {
+      const i = h('i', { style: color ? `background:${color}` : '' });
+      wrap.append(h('div', { class: 'hb' }, h('span', null, label), h('div', { class: 'tr' }, i), h('span', { class: 'v' }, note ?? (opt.fmt ? opt.fmt(v) : v))));
+      after(80 + k * (opt.stagger ?? 120), () => { i.style.width = Math.max(1, 100 * v / max) + '%'; });
+    });
+    return wrap;
+  }
+  function setNodes() {
+    C.steps.forEach((s, k) => {
+      const n = $(`#node${k}`); n.classList.toggle('run', k === cur); n.classList.toggle('done', k < cur);
+      if (k > cur) n.querySelector('.pg i').style.width = '0';
+    });
+  }
+  function progressLoop() {
+    cancelAnimationFrame(raf);
+    const s = C.steps[cur]; if (!s) return;
+    const bar = $(`#node${cur} .pg i`);
+    const f = () => { const k = Math.min(1, (performance.now() - stepStart) * speed / s.dur); bar.style.width = (k * 100) + '%'; if (k < 1) raf = requestAnimationFrame(f); };
+    raf = requestAnimationFrame(f);
+  }
+  function go(k) {
+    clearTimers(); cur = k; stepStart = performance.now(); setNodes();
+    if (k > 0) { const l = $(`#link${k - 1}`); l.classList.remove('go'); void l.offsetWidth; l.classList.add('go'); }
+    const s = C.steps[k];
+    $('#curNo').textContent = `Bước ${k + 1}/${C.steps.length}`;
+    $('#cur').textContent = s.label; $('#why').textContent = s.why || '';
+    const canvas = $('#canvas'); canvas.innerHTML = '';
+    s.run({ el: canvas, scn, log, after, type, count, bars, h, esc, out: setOut });
+    progressLoop(); updBtns();
+    if (playing) after(s.dur, () => { if (cur < C.steps.length - 1) go(cur + 1); else finish(); });
+  }
+  function finish() { playing = false; cur = C.steps.length; setNodes(); updBtns(); log('Hoàn tất pipeline.', 'ok'); }
+  function setOut(html) { $('#out').innerHTML = html; }
+  function updBtns() {
+    $('#play').textContent = playing ? '⏸ Tạm dừng' : (cur >= C.steps.length ? '↻ Chạy lại' : (cur < 0 ? '▶ Chạy' : '▶ Tiếp tục'));
+    $('#next').disabled = cur >= C.steps.length - 1;
+  }
+  function reset() { clearTimers(); cancelAnimationFrame(raf); playing = false; cur = -1; setNodes();
+    $('#log pre').innerHTML = ''; $('#canvas').innerHTML = ''; $('#cur').textContent = 'Sẵn sàng'; $('#curNo').textContent = '';
+    $('#why').textContent = 'Bấm ▶ Chạy để xem từng bước. Có thể bấm vào một bước trên pipeline để xem riêng bước đó.';
+    C.idle && C.idle({ el: $('#canvas'), scn, h, esc, out: setOut }); updBtns(); }
+  function play() {
+    if (playing) { playing = false; clearTimers(); cancelAnimationFrame(raf); updBtns(); return; }
+    playing = true;
+    const pp = document.querySelector('.pipe'); if (pp && pp.getBoundingClientRect().top > window.innerHeight * 0.35) pp.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (cur < 0 || cur >= C.steps.length) { $('#log pre').innerHTML = ''; log(`Đầu vào: ${scn.label}`, 'ac'); go(0); }
+    else go(cur);
+  }
+  function pick(id) { scn = C.scenarios.find((x) => x.id === id);
+    document.querySelectorAll('.scn .chip').forEach((b) => b.classList.toggle('on', b.dataset.id === id)); reset(); }
+  function init(cfg) {
+    C = cfg; document.title = cfg.title + ' · mô phỏng';
+    const app = $('#app'), HOME = 'https://5cuong.github.io/';
+    document.querySelector('#top').append(h('div', { class: 'bar tile' },
+      h('a', { class: 'logo', href: HOME, title: 'Về portfolio' }, 'Hoàng Cường', h('span', null, '.')),
+      h('nav', { 'aria-label': 'Mục chính' }, h('ul', null,
+        h('li', null, h('a', { href: HOME + '#du-an' }, 'Projects')),
+        h('li', null, h('a', { href: HOME + '#hanh-trinh' }, 'Experience')),
+        h('li', null, h('a', { href: HOME + '#lien-he' }, 'Contact'))))));
+    new MutationObserver((ms) => ms.forEach((m) => m.addedNodes.forEach(vnTree))).observe(app, { childList: true, subtree: true });
+    if (window.initParticles) initParticles(document.getElementById('bg'));
+    app.append(
+      h('header', { class: 'top card' },
+        h('div', null,
+          h('a', { class: 'back', href: HOME + '#du-an' }, '← Về danh sách dự án'),
+          h('h1', null, cfg.title), h('div', { class: 'tag' }, vn(cfg.tagline)),
+          h('div', { class: 'kpis' }, cfg.kpis.map(([v, l]) => h('div', { class: 'kpi' }, h('b', null, vn(v)), h('span', null, vn(l)))))),
+        h('div', { class: 'links' },
+          cfg.repo ? h('a', { class: 'pill p', href: cfg.repo, target: '_blank', rel: 'noopener' }, 'Xem code ↗') : h('span', { class: 'pill' }, cfg.repoNote || 'Code riêng tư'),
+          h('span', { class: 'note' }, vn(cfg.mode || 'Mô phỏng phát lại từ kết quả thật')))),
+      h('div', { class: 'card scn' }, h('span', { class: 'lbl' }, cfg.scnLabel || 'Chọn đầu vào:'),
+        cfg.scenarios.map((s) => h('button', { class: 'chip', 'data-id': s.id, onclick: () => pick(s.id) }, s.label)),
+        h('div', { class: 'ctl' },
+          h('select', { class: 'btn', id: 'speed', title: 'Tốc độ', onchange: (e) => { speed = +e.target.value; } },
+            ...[['0.5', '0.5×'], ['1', '1×'], ['2', '2×']].map(([v, t]) => { const o = h('option', { value: v }, t); if (v === '1') o.selected = true; return o; })),
+          h('button', { class: 'btn', id: 'next', onclick: () => { playing = false; go(Math.min(C.steps.length - 1, cur + 1)); } }, 'Bước tiếp ⏭'),
+          h('button', { class: 'btn p', id: 'play', onclick: play }, '▶ Chạy'))),
+      h('section', { class: 'pipe card' }, h('h3', null, 'Pipeline'),
+        h('div', { class: 'nodes' }, cfg.steps.flatMap((s, k) => [
+          h('div', { class: 'node', id: `node${k}`, onclick: () => { playing = false; if (cur < 0) log(`Đầu vào: ${scn.label}`, 'ac'); go(k); } },
+            h('div', { class: 'n' }, String(k + 1).padStart(2, '0')), h('div', { class: 't' }, s.label), h('div', { class: 's' }, s.sub || ''),
+            h('div', { class: 'pg' }, h('i'))),
+          k < cfg.steps.length - 1 ? h('div', { class: 'link', id: `link${k}` }, h('i')) : null]))),
+      h('div', { class: 'grid' },
+        h('section', { class: 'stage card' },
+          h('div', { class: 'stagehd' }, h('div', null, h('h3', { id: 'curNo' }), h('div', { class: 'cur', id: 'cur' }), h('div', { class: 'why', id: 'why' }))),
+          h('div', { class: 'canvas', id: 'canvas' })),
+        h('div', { class: 'side' },
+          h('section', { class: 'log card', id: 'log' }, h('h3', { style: 'font:600 12px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin:0 0 8px' }, 'Nhật ký chạy'), h('pre', { class: 'vn' })),
+          h('section', { class: 'out card', id: 'out' }))),
+      h('footer', { class: 'src card', html: cfg.sources }));
+    pick(cfg.scenarios[0].id);
+  }
+  return { init, h, esc, vn, cv };
+})();
+</script>
+<script>const byId = Object.fromEntries(CASES.map((c) => [c.id, c]));
+const TYPE = { direct_query: 'Hỏi kiến thức chung', single_tool_query: 'Tra cứu 1 công cụ', financial_action: 'Tạo kế hoạch', multi_step_reasoning: 'Nhiều bước', edge_case_handling: 'Khách không tồn tại' };
+const calls = (c) => c.steps.filter((s) => s.action_type === 'TOOL_EXECUTION');
+const fin = (c) => c.steps.find((s) => s.action_type === 'FINAL_ANSWER');
+const J = (o) => JSON.stringify(o, null, 1).replace(/\n\s*/g, ' ');
+
+SIM.init({
+  title: 'Agent ReAct tư vấn tài chính cá nhân',
+  tagline: 'Agent suy nghĩ, chọn công cụ qua MCP, đọc kết quả rồi mới trả lời. Có rào chắn: tối đa 6 vòng, chặn gọi lặp cùng tham số, và nói thật khi không tìm thấy khách hàng thay vì bịa số.',
+  kpis: [['5/5', 'kịch bản đạt (provider mock)'], ['2', 'công cụ MCP'], ['6', 'vòng ReAct tối đa'], ['NOT_FOUND', 'khi hỏi khách không có (KH999)']],
+  repo: null, repoNote: 'Repo sắp đăng',
+  mode: 'Phát lại trace thật chạy bằng provider mock; chưa chạy trên LLM thật',
+  scnLabel: 'Chọn kịch bản:',
+  scenarios: CASES.map((c) => ({ id: c.id, label: `${c.id} · ${TYPE[c.type] || c.type}` })),
+  idle: ({ el, scn, h, out }) => { const c = byId[scn.id];
+    el.append(h('div', { class: 'box', style: 'font-size:16px' }, c.q), h('div', { class: 'small muted', style: 'margin-top:8px' }, 'Kỳ vọng: ' + c.expect));
+    out('<div class="small muted">Chọn một kịch bản rồi bấm ▶ Chạy để xem agent suy nghĩ, gọi công cụ và trả lời.</div>'); },
+  steps: [
+    { label: 'Câu hỏi', sub: 'Người dùng hỏi', dur: 2200, why: 'Năm kịch bản kiểm thử, từ câu hỏi kiến thức chung đến câu cần hai công cụ nối tiếp và câu hỏi về khách hàng không tồn tại.',
+      run: ({ el, scn, log, h, type }) => { const c = byId[scn.id]; const b = h('div', { class: 'box', style: 'font-size:16px' }); el.append(h('span', { class: 'badge ac', style: 'margin-bottom:8px;display:inline-block' }, `${c.id} · độ khó ${c.cx}`), b); type(b, c.q, 1200); log(`${c.id}: ${c.q}`); } },
+    { label: 'LLM suy nghĩ', sub: 'Thought · chọn hành động', dur: 3400, why: 'Ở mỗi vòng, mô hình đọc câu hỏi và các kết quả đã có, rồi quyết định: gọi công cụ nào, hay đã đủ để trả lời.',
+      run: ({ el, scn, log, h, after }) => { const c = byId[scn.id];
+        c.steps.forEach((s, k) => after(k * 800, () => { el.append(h('div', { class: 'box fade', style: 'margin-bottom:8px' },
+          h('div', { class: 'small', style: 'color:var(--ac);font-weight:600' }, `Vòng ${s.step} · ${s.action_type === 'TOOL_EXECUTION' ? 'gọi ' + s.tool_name : 'trả lời cuối'}`), h('div', null, 'Thought: ' + s.thought)));
+          log(`vòng ${s.step}: ${s.action_type === 'TOOL_EXECUTION' ? 'Action → ' + s.tool_name : 'FINAL_ANSWER'}`); })); } },
+    { label: 'MCP server', sub: 'Nhận lệnh gọi công cụ', dur: 2800, why: 'Lệnh gọi công cụ đi qua một MCP server (mô phỏng, chạy cùng tiến trình), có kiểm tra tên công cụ và tham số theo schema.',
+      run: ({ el, scn, log, h, after }) => { const c = byId[scn.id]; const cs = calls(c);
+        if (!cs.length) { el.append(h('div', { class: 'box' }, 'Câu hỏi kiến thức chung: agent không gọi công cụ nào.')); log('Không có lệnh gọi công cụ', 'ac'); return; }
+        cs.forEach((s, k) => after(k * 900, () => { el.append(h('div', { class: 'box mono small fade', style: 'margin-bottom:8px;white-space:pre-wrap' }, `tools/call → ${s.tool_name}\n${JSON.stringify(s.arguments, null, 2)}`)); log(`tools/call ${s.tool_name}(${Object.keys(s.arguments).join(', ')})`); })); } },
+    { label: 'Chạy công cụ', sub: 'Tra hồ sơ · lập kế hoạch', dur: 2600, why: 'Công cụ đọc cơ sở dữ liệu giả lập (2 khách hàng) hoặc lưu kế hoạch mới.',
+      run: ({ el, scn, log, h, after }) => { const c = byId[scn.id]; const cs = calls(c);
+        if (!cs.length) { el.append(h('div', { class: 'box muted' }, 'Bỏ qua.')); return; }
+        cs.forEach((s, k) => after(k * 700, () => { const ok = s.observation.status;
+          el.append(h('div', { class: 'row fade', style: 'align-items:center;margin-bottom:8px' }, h('span', { class: 'badge ' + (ok === 'SUCCESS' ? 'ok' : 'bad') }, ok), h('span', { class: 'mono small' }, `${s.tool_name} · ${s.latency_ms} ms`)));
+          log(`${s.tool_name} → ${ok}`, ok === 'SUCCESS' ? 'ok' : 'bad'); })); } },
+    { label: 'Observation', sub: 'Kết quả trả về agent', dur: 3000, why: 'Kết quả công cụ được đưa lại cho mô hình ở vòng sau. Agent chỉ được trả lời dựa trên dữ liệu này.',
+      run: ({ el, scn, log, h, after }) => { const c = byId[scn.id]; const cs = calls(c);
+        if (!cs.length) { el.append(h('div', { class: 'box muted' }, 'Không có observation.')); return; }
+        cs.forEach((s, k) => after(k * 800, () => { el.append(h('div', { class: 'box mono small fade', style: 'margin-bottom:8px;white-space:pre-wrap' }, JSON.stringify(s.observation, null, 2))); log('observation: ' + J(s.observation).slice(0, 110) + '…'); })); } },
+    { label: 'Rào chắn', sub: 'Giới hạn vòng · chống lặp', dur: 2600, why: 'Trước khi trả lời, agent kiểm tra: chưa vượt 6 vòng, không gọi lặp cùng tham số, và không tư vấn cá nhân khi không có hồ sơ.',
+      run: ({ el, scn, log, h, after }) => { const c = byId[scn.id]; const cs = calls(c);
+        const sig = cs.map((s) => s.tool_name + J(s.arguments)); const dup = sig.length !== new Set(sig).size;
+        const nf = cs.some((s) => s.observation.status === 'NOT_FOUND');
+        const checks = [[`Số vòng ${c.steps.length}/6`, c.steps.length <= 6], ['Không gọi lặp cùng tham số', !dup], [nf ? 'Không có hồ sơ → không bịa số liệu' : 'Có dữ liệu thật từ công cụ hoặc không cần công cụ', true]];
+        checks.forEach(([t, ok], k) => after(k * 500, () => { el.append(h('div', { class: 'row fade', style: 'align-items:center;margin-bottom:8px' }, h('span', { class: 'badge ' + (ok ? 'ok' : 'bad') }, ok ? '✓' : '✗'), h('span', null, t))); log(t, ok ? 'ok' : 'bad'); })); } },
+    { label: 'Trả lời cuối', sub: 'Final Answer', dur: 3400, why: 'Câu trả lời cuối dựa trên observation. Nếu không tìm thấy khách hàng, agent nói rõ thay vì tự tạo số liệu.',
+      run: ({ el, scn, log, h, type, after, out }) => { const c = byId[scn.id]; const f = fin(c); const b = h('div', { class: 'box', style: 'font-size:15px' }); el.append(b); type(b, f.output, 1800);
+        const total = c.steps.reduce((s, x) => s + (x.latency_ms || 0), 0);
+        after(2000, () => log(`Hoàn tất sau ${c.steps.length} vòng · ${calls(c).length} lệnh gọi công cụ`, 'ok'));
+        out(`<div class="small muted">${c.id} · đúng kỳ vọng</div><div class="big" style="color:var(--ok)">Đạt</div><div class="small">${c.steps.length} vòng · ${calls(c).length} công cụ · ${total.toFixed(1)} ms (provider mock)</div>`); } },
+  ],
+  sources: 'Nguồn: 5 kịch bản từ <code>config/test_cases.json</code>; toàn bộ thought, lệnh gọi công cụ, observation và câu trả lời từ <code>docs/trace_mock_offline.json</code> của repo finance-react-agent. Trace này chạy bằng provider mock (thay cho LLM), nên câu chữ của thought là do mock sinh; công cụ, MCP server và rào chắn là code thật. Lần chạy với Gemini 2.5 Flash đang được chuẩn bị bằng <code>RUN_GEMINI_TEST.cmd</code>.',
+});
+</script>
+</body></html>
